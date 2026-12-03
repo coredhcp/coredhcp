@@ -128,6 +128,8 @@ func (l *listener4) HandleMsg4(buf []byte, oob *ipv4.ControlMessage, _peer net.A
 	case dhcpv4.MessageTypeRequest:
 		tmp.UpdateOption(dhcpv4.OptMessageType(dhcpv4.MessageTypeAck))
 	case dhcpv4.MessageTypeRelease:
+	case dhcpv4.MessageTypeDecline:
+		// Plugins handle the declined address; DHCPDECLINE has no response.
 	case dhcpv4.MessageTypeInform:
 		tmp.UpdateOption(dhcpv4.OptMessageType(dhcpv4.MessageTypeAck))
 	default:
@@ -141,6 +143,9 @@ func (l *listener4) HandleMsg4(buf []byte, oob *ipv4.ControlMessage, _peer net.A
 		if stop {
 			break
 		}
+	}
+	if req.MessageType() == dhcpv4.MessageTypeDecline {
+		return
 	}
 
 	if resp != nil {
